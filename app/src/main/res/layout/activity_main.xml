@@ -57,7 +57,10 @@
                 android:textSize="13sp" />
         </LinearLayout>
 
-        <include layout="@layout/view_update_banner" />
+        <include
+            layout="@layout/view_update_banner"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
 
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/channelGrid"

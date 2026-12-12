@@ -9,6 +9,7 @@ import android.os.Handler
 import android.os.Looper
 import android.view.KeyEvent
 import android.view.View
+import android.view.ViewGroup
 import android.view.Window
 import android.view.WindowManager
 import android.widget.Button
@@ -317,6 +318,7 @@ class PlayerActivity : AppCompatActivity() {
         dialogBinding.btnClose.setOnClickListener { dialog.dismiss() }
         dialog.setOnShowListener { dialogBinding.btnClose.requestFocus() }
         dialog.show()
+        applyDialogSize(dialog)
     }
 
     private fun showQualityDialog() {
@@ -350,6 +352,14 @@ class PlayerActivity : AppCompatActivity() {
         dialogBinding.btnQualityClose.setOnClickListener { dialog.dismiss() }
         dialog.setOnShowListener { firstButton?.requestFocus() }
         dialog.show()
+        applyDialogSize(dialog)
+    }
+
+    private fun applyDialogSize(dialog: Dialog) {
+        val density = resources.displayMetrics.density
+        val width = (resources.displayMetrics.widthPixels * 0.52f).toInt()
+            .coerceIn((320f * density).toInt(), (560f * density).toInt())
+        dialog.window?.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT)
     }
 
     private fun applyQuality(height: Int?) {
