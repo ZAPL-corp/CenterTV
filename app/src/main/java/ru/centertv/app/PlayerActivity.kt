@@ -46,6 +46,8 @@ class PlayerActivity : AppCompatActivity() {
     private val handler = Handler(Looper.getMainLooper())
 
     private var exoPlayer: ExoPlayer? = null
+    private var channelIndex = 0
+    private var playbackToken = 0
     private var sourceIndex = 0
     private var playerReady = false
     private var panelVisible = true
@@ -62,6 +64,9 @@ class PlayerActivity : AppCompatActivity() {
             return
         }
         channel = found
+        channelIndex = ChannelRepository.channels
+            .indexOfFirst { it.id == found.id }
+            .coerceAtLeast(0)
 
         binding = ActivityPlayerBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -116,6 +121,52 @@ class PlayerActivity : AppCompatActivity() {
             return true
         }
 
+        when (keyCode) {
+            KeyEvent.KEYCODE_CHANNEL_UP,
+            KeyEvent.KEYCODE_MEDIA_NEXT,
+            KeyEvent.KEYCODE_PAGE_DOWN -> {
+                switchChannel(1)
+                return true
+            }
+
+            KeyEvent.KEYCODE_CHANNEL_DOWN,
+            KeyEvent.KEYCODE_MEDIA_PREVIOUS,
+            KeyEvent.KEYCODE_PAGE_UP -> {
+                switchChannel(-1)
+                return true
+            }
+
+            KeyEvent.KEYCODE_INFO -> {
+                if (panelVisible) hideInfoPanel() else showInfoPanel()
+                return true
+            }
+
+            KeyEvent.KEYCODE_MENU -> {
+                finishPlayer()
+                return true
+            }
+
+            KeyEvent.KEYCODE_SETTINGS -> {
+                if (exoPlayer != null) showQualityDialog()
+                return true
+            }
+
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> {
+                togglePlayback()
+                return true
+            }
+        }
+
+        val numberIndex = channelIndexForNumber(keyCode)
+        if (numberIndex != null) {
+            if (numberIndex in ChannelRepository.channels.indices &&
+                numberIndex != channelIndex
+            ) {
+                setChannel(numberIndex)
+            }
+            return true
+        }
+
         val navigationKey = keyCode == KeyEvent.KEYCODE_DPAD_CENTER ||
             keyCode == KeyEvent.KEYCODE_ENTER ||
             keyCode == KeyEvent.KEYCODE_DPAD_UP ||
@@ -131,6 +182,42 @@ class PlayerActivity : AppCompatActivity() {
         return super.onKeyDown(keyCode, event)
     }
 
+    private fun channelIndexForNumber(keyCode: Int): Int? = when (keyCode) {
+        in KeyEvent.KEYCODE_1..KeyEvent.KEYCODE_9 -> keyCode - KeyEvent.KEYCODE_1
+        KeyEvent.KEYCODE_0 -> 9
+        else -> null
+    }
+
+    private fun switchChannel(delta: Int) {
+        val count = ChannelRepository.channels.size
+        if (count < 2) return
+
+        var next = (channelIndex + delta) % count
+        if (next < 0) next += count
+        if (next != channelIndex) setChannel(next)
+    }
+
+    private fun setChannel(index: Int) {
+        channelIndex = index
+        channel = ChannelRepository.channels[index]
+        selectedHeight = null
+
+        binding.tvChannelName.text = channel.name.uppercase()
+        binding.tvProgram.text = channel.nowPlaying
+        binding.errorPanel.visibility = View.GONE
+
+        updateQualityLabel()
+        startPlayback()
+        showInfoPanel()
+    }
+
+    private fun togglePlayback() {
+        val player = exoPlayer ?: return
+        if (!playerReady) return
+        player.playWhenReady = !player.playWhenReady
+        showInfoPanel()
+    }
+
     private fun goFullscreen() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         WindowInsetsControllerCompat(window, window.decorView).apply {
@@ -141,20 +228,25 @@ class PlayerActivity : AppCompatActivity() {
     }
 
     private fun startPlayback() {
+        playbackToken++
+        val token = playbackToken
+
+        releasePlayer()
         binding.errorPanel.visibility = View.GONE
         binding.loading.visibility = View.VISIBLE
         playerReady = false
         sourceIndex = 0
-        resolveAndPrepare()
+        resolveAndPrepare(token)
     }
 
-    private fun resolveAndPrepare() {
+    private fun resolveAndPrepare(token: Int) {
         lifecycleScope.launch {
             try {
                 val stream = resolver.resolve(channel, sourceIndex)
+                if (token != playbackToken) return@launch
                 preparePlayer(stream)
             } catch (error: Exception) {
-                showError()
+                if (token == playbackToken) showError()
             }
         }
     }
@@ -224,7 +316,7 @@ class PlayerActivity : AppCompatActivity() {
         if (nextIndex < channel.sources.size) {
             sourceIndex = nextIndex
             binding.loading.visibility = View.VISIBLE
-            resolveAndPrepare()
+            resolveAndPrepare(playbackToken)
         } else {
             showError()
         }

@@ -1,13 +1,18 @@
 package ru.centertv.app
 
 import android.app.ActivityOptions
+import android.app.Dialog
 import android.app.DownloadManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
+import android.view.KeyEvent
 import android.view.View
+import android.view.ViewGroup
+import android.view.Window
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
@@ -22,6 +27,7 @@ import kotlinx.coroutines.launch
 import ru.centertv.app.data.Channel
 import ru.centertv.app.data.ChannelRepository
 import ru.centertv.app.databinding.ActivityMainBinding
+import ru.centertv.app.databinding.DialogWhatsNewBinding
 import ru.centertv.app.ui.ChannelAdapter
 import ru.centertv.app.update.ApkInstaller
 import ru.centertv.app.update.UpdateChecker
@@ -66,6 +72,7 @@ class MainActivity : AppCompatActivity() {
 
         binding.versionLabel.text = "v${BuildConfig.VERSION_NAME}"
         checkForUpdates()
+        maybeShowWhatsNew()
     }
 
     override fun onStart() {
@@ -128,6 +135,23 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        val index = channelIndexForKey(keyCode)
+        if (index != null && index in ChannelRepository.channels.indices) {
+            val view = (binding.channelGrid.layoutManager as? GridLayoutManager)
+                ?.findViewByPosition(index) ?: binding.channelGrid
+            openChannel(ChannelRepository.channels[index], view)
+            return true
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
+    private fun channelIndexForKey(keyCode: Int): Int? = when (keyCode) {
+        in KeyEvent.KEYCODE_1..KeyEvent.KEYCODE_9 -> keyCode - KeyEvent.KEYCODE_1
+        KeyEvent.KEYCODE_0 -> 9
+        else -> null
+    }
+
     private fun openChannel(channel: Channel, view: View) {
         val options = ActivityOptions
             .makeScaleUpAnimation(view, 0, 0, view.width, view.height)
@@ -137,6 +161,32 @@ class MainActivity : AppCompatActivity() {
             .putExtra(PlayerActivity.EXTRA_CHANNEL_ID, channel.id)
 
         startActivity(intent, options)
+    }
+
+    private fun maybeShowWhatsNew() {
+        if (prefs.getString(KEY_WHATS_NEW_VERSION, null) == BuildConfig.VERSION_NAME) return
+
+        prefs.edit().putString(KEY_WHATS_NEW_VERSION, BuildConfig.VERSION_NAME).apply()
+        showWhatsNewDialog()
+    }
+
+    private fun showWhatsNewDialog() {
+        val dialog = Dialog(this, R.style.Theme_CenterTV_Dialog)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+
+        val dialogBinding = DialogWhatsNewBinding.inflate(layoutInflater)
+        dialog.setContentView(dialogBinding.root)
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.window?.setDimAmount(0.7f)
+
+        dialogBinding.btnWhatsNewOk.setOnClickListener { dialog.dismiss() }
+        dialog.setOnShowListener { dialogBinding.btnWhatsNewOk.requestFocus() }
+        dialog.show()
+
+        val density = resources.displayMetrics.density
+        val width = (resources.displayMetrics.widthPixels * 0.46f).toInt()
+            .coerceIn((320f * density).toInt(), (720f * density).toInt())
+        dialog.window?.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT)
     }
 
     private fun setupUpdateBanner() {
@@ -262,5 +312,6 @@ class MainActivity : AppCompatActivity() {
 
     private companion object {
         const val KEY_SKIPPED_VERSION = "skipped_update_version"
+        const val KEY_WHATS_NEW_VERSION = "whats_new_version"
     }
 }
