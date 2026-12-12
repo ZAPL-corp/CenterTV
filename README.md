@@ -1,5 +1,6 @@
 # CenterTV
 ![Kotlin](devin_built_with_kotlin_badge.svg)
+
 [![Build](https://github.com/ZAPL-corp/CenterTV/actions/workflows/build.yml/badge.svg)](https://github.com/ZAPL-corp/CenterTV/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/ZAPL-corp/CenterTV?sort=semver)](https://github.com/ZAPL-corp/CenterTV/releases)
 [![minSdk](https://img.shields.io/badge/minSdk-21-3DDC84)](https://developer.android.com/about/versions/lollipop)
