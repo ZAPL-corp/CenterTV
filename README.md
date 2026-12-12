@@ -69,7 +69,7 @@
 
 ```bash
 adb connect 192.168.0.10:5555
-adb install -r CenterTV-1.0.2.apk
+adb install -r CenterTV-1.0.3.apk
 ```
 
 Приложение появится в лончере Android TV под именем **CenterTV**.
