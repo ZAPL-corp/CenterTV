@@ -201,6 +201,116 @@ object ChannelRepository {
                     headers = mapOf("Referer" to "https://tntmusic.ru/")
                 )
             )
+        ),
+        Channel(
+            id = "ntvstyle",
+            name = "НТВ Стиль",
+            shortName = "НТВ СТИЛЬ",
+            nowPlaying = "Стиль жизни",
+            colorStart = Color.parseColor("#2E7D6E"),
+            colorEnd = Color.parseColor("#0C2B25"),
+            sources = listOf(ntv("https://cdn.ntv.ru/th_style/playlist.m3u8"))
+        ),
+        Channel(
+            id = "moscow24",
+            name = "Москва 24",
+            shortName = "МОСКВА 24",
+            nowPlaying = "Новости Москвы",
+            colorStart = Color.parseColor("#0E4C92"),
+            colorEnd = Color.parseColor("#06203D"),
+            sources = listOf(
+                StreamSource.Direct(
+                    url = "https://stream.smotrim.ru/hls2/moscow_24/playlist_3.m3u8",
+                    headers = mapOf("Referer" to SMOTRIM_REFERER)
+                ),
+                StreamSource.Direct(
+                    url = "https://stream.smotrim.ru/hls/moscow_24/playlist.m3u8?entity=channel&id=76&sign=e8e1bc15ce94ee7718ef8948500e5d21",
+                    headers = mapOf("Referer" to SMOTRIM_REFERER)
+                )
+            )
+        ),
+        Channel(
+            id = "tv360",
+            name = "360",
+            shortName = "360",
+            nowPlaying = "Новости Подмосковья",
+            colorStart = Color.parseColor("#E64A19"),
+            colorEnd = Color.parseColor("#4A1407"),
+            sources = listOf(
+                StreamSource.Direct(
+                    url = "https://live-vgtrksmotrim.cdnvideo.ru/vgtrksmotrim/smotrim-live-03-srt.smil/playlist.m3u8",
+                    headers = mapOf("Referer" to "https://360tv.ru/")
+                )
+            )
+        ),
+        Channel(
+            id = "tv360news",
+            name = "360 Новости",
+            shortName = "360 НОВОСТИ",
+            nowPlaying = "Новости",
+            colorStart = Color.parseColor("#B71C1C"),
+            colorEnd = Color.parseColor("#3A0505"),
+            sources = listOf(
+                StreamSource.Direct(
+                    url = "https://live-vgtrksmotrim.cdnvideo.ru/vgtrksmotrim/smotrim-live-04-srt.smil/playlist.m3u8",
+                    headers = mapOf("Referer" to "https://360tv.ru/")
+                )
+            )
+        ),
+        Channel(
+            id = "dumatv",
+            name = "Дума ТВ",
+            shortName = "ДУМА ТВ",
+            nowPlaying = "Парламентские новости",
+            colorStart = Color.parseColor("#1B5E20"),
+            colorEnd = Color.parseColor("#06220A"),
+            sources = listOf(
+                StreamSource.Direct(
+                    url = "https://dumatv.iptv2022.com/index.m3u8",
+                    headers = mapOf("Referer" to "https://dumatv.ru/")
+                )
+            )
+        ),
+        Channel(
+            id = "bigasia",
+            name = "Большая Азия",
+            shortName = "БОЛЬШАЯ АЗИЯ",
+            nowPlaying = "Путешествия и культура",
+            colorStart = Color.parseColor("#00695C"),
+            colorEnd = Color.parseColor("#00251F"),
+            sources = listOf(
+                StreamSource.Direct(
+                    url = "https://live-bigasia.cdnvideo.ru/bigasia/bigasia.smil/playlist.m3u8"
+                )
+            )
+        ),
+        Channel(
+            id = "tolk",
+            name = "Толк",
+            shortName = "ТОЛК",
+            nowPlaying = "Новости Челябинска",
+            colorStart = Color.parseColor("#455A64"),
+            colorEnd = Color.parseColor("#111A1F"),
+            sources = listOf(
+                StreamSource.Direct(
+                    url = "https://live-tolknews.cdnvideo.ru/tolknews/stream/playlist.m3u8",
+                    headers = mapOf("Referer" to "https://tolknews.ru/")
+                )
+            )
+        ),
+        Channel(
+            id = "ugra",
+            name = "Югра",
+            shortName = "ЮГРА",
+            nowPlaying = "Север и люди",
+            colorStart = Color.parseColor("#283593"),
+            colorEnd = Color.parseColor("#0A0F33"),
+            sources = listOf(
+                StreamSource.Direct(
+                    url = "https://live-ugratv.cdnvideo.ru/ugratv/ugratv/playlist.m3u8",
+                    headers = mapOf("Referer" to "https://ugra-tv.ru/")
+                )
+            )
         )
     )
 

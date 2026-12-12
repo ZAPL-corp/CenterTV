@@ -28,7 +28,10 @@ object UpdateChecker {
             connectTimeout = 10_000
             readTimeout = 10_000
             requestMethod = "GET"
+            useCaches = false
             setRequestProperty("Accept", "application/vnd.github+json")
+            setRequestProperty("Cache-Control", "no-cache, no-store")
+            setRequestProperty("Pragma", "no-cache")
             setRequestProperty("User-Agent", "CenterTV-UpdateChecker")
         }
 
