@@ -53,16 +53,14 @@ class StreamResolver {
             val body = connection.inputStream.bufferedReader().use { it.readText() }
             val json = JSONObject(body)
 
-            val url = firstUrl(json.optJSONArray("hls"))
-                ?: firstUrl(json.optJSONArray("mpd"))
+            // HLS-адреса 1tv.ru сейчас отдают 403, рабочий официальный поток — DASH.
+            val url = firstUrl(json.optJSONArray("mpd"))
+                ?: firstUrl(json.optJSONArray("hls"))
                 ?: throw IOException("1tv API: пустой плейлист")
 
             return ResolvedStream(
                 url = url,
-                headers = mapOf(
-                    "Referer" to "https://www.1tv.ru/live",
-                    "Origin" to "https://www.1tv.ru"
-                ),
+                headers = mapOf("Referer" to "https://www.1tv.ru/live"),
                 sourceIndex = sourceIndex
             )
         } finally {
