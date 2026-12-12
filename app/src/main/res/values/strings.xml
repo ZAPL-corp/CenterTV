@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CenterTV</string>
+    <string name="main_subtitle">Российские каналы · прямой эфир</string>
+
+    <string name="info_title">CenterTV</string>
+    <string name="info_tagline">Смотри фильмы, сериалы, и новости бесплатно без рекламы!</string>
+    <string name="info_body">Все каналы, и из программы идут напрямую с официальных источников показа программы каналов</string>
+    <string name="info_version">Версия %1$s</string>
+
+    <string name="update_title">ОБНОВЛЕНИЕ!</string>
+    <string name="update_message">Данная программа получила обновление, было внесено много исправлений, срочно установите!</string>
+    <string name="update_install">Установить</string>
+    <string name="update_later">Позже</string>
+    <string name="update_downloading">Скачивание…</string>
+    <string name="update_download_failed">Не удалось скачать обновление</string>
+    <string name="update_install_permission">Разрешите установку приложений из CenterTV и повторите попытку</string>
+
+    <string name="now_playing">Сейчас в эфире</string>
+    <string name="quality">Качество</string>
+    <string name="quality_auto">Авто</string>
+    <string name="quality_title">Разрешение канала</string>
+    <string name="quality_hint">Плеер подстроится под выбранный максимум. «Авто» — лучшее доступное качество.</string>
+    <string name="menu">Главное меню</string>
+    <string name="info">Информация</string>
+    <string name="settings">Настройки</string>
+    <string name="close">Закрыть</string>
+    <string name="retry">Повторить</string>
+    <string name="stream_error">Канал временно недоступен</string>
+    <string name="stream_error_hint">Проверьте соединение или выберите другой канал</string>
+    <string name="loading">Загрузка…</string>
+</resources>

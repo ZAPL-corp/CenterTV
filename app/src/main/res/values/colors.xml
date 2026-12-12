@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#0A0C0F</color>
+    <color name="bg_elevated">#14181D</color>
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#93A0AD</color>
+    <color name="accent">#FF3B30</color>
+    <color name="update_yellow">#FFD60A</color>
+    <color name="scrim">#CC000000</color>
+</resources>

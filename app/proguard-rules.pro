@@ -1,0 +1,4 @@
+-keep class ru.centertv.app.data.** { *; }
+-keepclassmembers class * implements android.os.Parcelable { *; }
+-dontwarn org.checkerframework.**
+-dontwarn javax.annotation.**
