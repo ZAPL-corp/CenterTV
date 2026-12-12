@@ -7,4 +7,15 @@
     <color name="accent">#FF3B30</color>
     <color name="update_yellow">#FFD60A</color>
     <color name="scrim">#CC000000</color>
+    <color name="my3_bg">#0F1115</color>
+    <color name="my3_surface">#1D1B20</color>
+    <color name="my3_surface_high">#2B2930</color>
+    <color name="my3_primary">#D0BCFF</color>
+    <color name="my3_primary_dark">#6750A4</color>
+    <color name="my3_primary_focus">#7F67BE</color>
+    <color name="my3_on_surface">#E6E1E5</color>
+    <color name="my3_on_surface_variant">#CAC4D0</color>
+    <color name="my3_outline">#49454F</color>
+    <color name="my3_banner">#FFD8E4</color>
+    <color name="my3_on_banner">#31111D</color>
 </resources>

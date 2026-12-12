@@ -31,7 +31,12 @@
     <string name="loading">Загрузка…</string>
 
     <string name="whats_new_title">Что было добавлено:</string>
-    <string name="whats_new_item_1">Исправлена работа Первого канала</string>
-    <string name="whats_new_item_2">Больше возможностей управления приложением с пульта ДУ</string>
+    <string name="whats_new_item_1">Переработан интерфейс (BETA)</string>
+    <string name="whats_new_item_2">Улучшена система авто обновлений</string>
+    <string name="whats_new_item_3">Добавлено больше каналов</string>
     <string name="whats_new_ok">Понятно</string>
+
+    <string name="settings_title">Настройки</string>
+    <string name="settings_my3">Material You 3</string>
+    <string name="settings_my3_hint">Закругления, выразительные кнопки и плавающий фон. BETA</string>
 </resources>

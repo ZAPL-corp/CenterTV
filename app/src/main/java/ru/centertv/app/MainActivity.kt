@@ -7,14 +7,17 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
+import android.util.TypedValue
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.Window
 import android.widget.Button
+import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -24,10 +27,12 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import ru.centertv.app.data.Channel
 import ru.centertv.app.data.ChannelRepository
 import ru.centertv.app.databinding.ActivityMainBinding
+import ru.centertv.app.databinding.DialogSettingsBinding
 import ru.centertv.app.databinding.DialogWhatsNewBinding
 import ru.centertv.app.ui.ChannelAdapter
 import ru.centertv.app.update.ApkInstaller
@@ -38,12 +43,17 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
 
+    private var my3 = false
     private var updateInfo: UpdateInfo? = null
     private var downloadId: Long = -1L
     private var downloadInProgress = false
+    private var updateCheckJob: Job? = null
+    private var lastUpdateCheckMs = 0L
 
     private val updateBanner: View by lazy { findViewById(R.id.updateBanner) }
-    private val updateProgress: View by lazy { findViewById(R.id.updateProgress) }
+    private val updateTitle: TextView by lazy { findViewById(R.id.updateTitle) }
+    private val updateMessage: TextView by lazy { findViewById(R.id.updateMessage) }
+    private val updateProgress: ProgressBar by lazy { findViewById(R.id.updateProgress) }
     private val updateStatus: TextView by lazy { findViewById(R.id.updateStatus) }
     private val btnInstall: Button by lazy { findViewById(R.id.btnInstall) }
     private val btnLater: Button by lazy { findViewById(R.id.btnLater) }
@@ -64,15 +74,18 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        my3 = ThemePrefs.isMy3(this)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
         goFullscreen()
+        applyTheme()
         setupGrid()
         setupUpdateBanner()
 
         binding.versionLabel.text = "v${BuildConfig.VERSION_NAME}"
-        checkForUpdates()
+        binding.btnSettings.setOnClickListener { showSettingsDialog() }
+
         maybeShowWhatsNew()
     }
 
@@ -88,7 +101,14 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (my3) binding.my3Background.setActive(true)
         checkPendingDownload()
+        checkForUpdates()
+    }
+
+    override fun onPause() {
+        binding.my3Background.setActive(false)
+        super.onPause()
     }
 
     override fun onStop() {
@@ -108,20 +128,70 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun applyTheme() {
+        if (!my3) {
+            binding.my3Background.visibility = View.GONE
+            binding.my3Background.setActive(false)
+            return
+        }
+
+        binding.root.setBackgroundColor(ContextCompat.getColor(this, R.color.my3_bg))
+        binding.my3Background.visibility = View.VISIBLE
+        binding.my3Background.setActive(true)
+
+        binding.btnSettings.setBackgroundResource(R.drawable.bg_my3_circle)
+        binding.appTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 40f)
+        binding.appSubtitle.setTextColor(
+            ContextCompat.getColor(this, R.color.my3_on_surface_variant)
+        )
+        binding.versionLabel.setTextColor(
+            ContextCompat.getColor(this, R.color.my3_on_surface_variant)
+        )
+
+        val horizontal = dp(40)
+        binding.channelGrid.setPadding(horizontal, dp(10), horizontal, dp(40))
+
+        applyMy3Banner()
+    }
+
+    private fun applyMy3Banner() {
+        val params = updateBanner.layoutParams as ViewGroup.MarginLayoutParams
+        params.marginStart = dp(32)
+        params.marginEnd = dp(32)
+        params.topMargin = dp(14)
+        params.bottomMargin = dp(4)
+        updateBanner.layoutParams = params
+        updateBanner.setPadding(dp(28), dp(18), dp(28), dp(18))
+        updateBanner.setBackgroundResource(R.drawable.bg_my3_banner)
+
+        val dark = ContextCompat.getColor(this, R.color.my3_on_banner)
+        updateTitle.setTextColor(dark)
+        updateMessage.setTextColor(dark)
+        updateStatus.setTextColor(dark)
+        updateProgress.indeterminateTintList = ColorStateList.valueOf(dark)
+
+        btnInstall.setBackgroundResource(R.drawable.bg_my3_primary_button)
+        btnInstall.setTextColor(Color.WHITE)
+        btnLater.setBackgroundColor(Color.TRANSPARENT)
+        btnLater.setTextColor(dark)
+    }
+
     private fun setupGrid() {
         val density = resources.displayMetrics.density
         val screenWidthPx = resources.displayMetrics.widthPixels
         val screenWidthDp = screenWidthPx / density
         val spanCount = if (screenWidthDp >= 640f) 4 else 2
 
-        val outerPadding = (38f * density * 2).toInt()
+        val sidePadding = if (my3) 40f else 38f
+        val outerPadding = (sidePadding * density * 2).toInt()
         val itemPadding = (10f * density * 2).toInt()
         val tileWidth = (screenWidthPx - outerPadding) / spanCount - itemPadding
         val tileHeight = (tileWidth * 9f / 16f).toInt()
 
         val adapter = ChannelAdapter(
             channels = ChannelRepository.channels,
-            tileHeight = tileHeight
+            tileHeight = tileHeight,
+            my3 = my3
         ) { channel, view -> openChannel(channel, view) }
 
         binding.channelGrid.layoutManager = GridLayoutManager(this, spanCount)
@@ -164,6 +234,47 @@ class MainActivity : AppCompatActivity() {
         startActivity(intent, options)
     }
 
+    private fun showSettingsDialog() {
+        val dialog = Dialog(this, R.style.Theme_CenterTV_Dialog)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+
+        val dialogBinding = DialogSettingsBinding.inflate(layoutInflater)
+        dialog.setContentView(dialogBinding.root)
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.window?.setDimAmount(0.7f)
+
+        dialogBinding.settingsVersion.text =
+            getString(R.string.info_version, BuildConfig.VERSION_NAME)
+        dialogBinding.switchMy3.isChecked = my3
+
+        if (my3) {
+            dialogBinding.root.setBackgroundResource(R.drawable.bg_my3_dialog)
+            dialogBinding.btnSettingsClose.setBackgroundResource(R.drawable.bg_my3_button)
+            dialogBinding.btnSettingsClose.setTextColor(Color.WHITE)
+            dialogBinding.switchMy3.thumbTintList =
+                ColorStateList.valueOf(ContextCompat.getColor(this, R.color.my3_primary))
+            dialogBinding.switchMy3.trackTintList =
+                ColorStateList.valueOf(ContextCompat.getColor(this, R.color.my3_primary_dark))
+        }
+
+        dialogBinding.switchMy3.setOnCheckedChangeListener { _, checked ->
+            if (checked == my3) return@setOnCheckedChangeListener
+            ThemePrefs.setMy3(this, checked)
+            dialog.dismiss()
+            recreate()
+            overridePendingTransition(0, 0)
+        }
+
+        dialogBinding.btnSettingsClose.setOnClickListener { dialog.dismiss() }
+        dialog.setOnShowListener { dialogBinding.switchMy3.requestFocus() }
+        dialog.show()
+
+        val density = resources.displayMetrics.density
+        val width = (resources.displayMetrics.widthPixels * 0.5f).toInt()
+            .coerceIn((320f * density).toInt(), (640f * density).toInt())
+        dialog.window?.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT)
+    }
+
     private fun maybeShowWhatsNew() {
         if (prefs.getString(KEY_WHATS_NEW_VERSION, null) == BuildConfig.VERSION_NAME) return
 
@@ -179,6 +290,12 @@ class MainActivity : AppCompatActivity() {
         dialog.setContentView(dialogBinding.root)
         dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         dialog.window?.setDimAmount(0.7f)
+
+        if (my3) {
+            dialogBinding.root.setBackgroundResource(R.drawable.bg_my3_dialog)
+            dialogBinding.btnWhatsNewOk.setBackgroundResource(R.drawable.bg_my3_button)
+            dialogBinding.btnWhatsNewOk.setTextColor(Color.WHITE)
+        }
 
         dialogBinding.btnWhatsNewOk.setOnClickListener { dialog.dismiss() }
         dialog.setOnShowListener { dialogBinding.btnWhatsNewOk.requestFocus() }
@@ -212,7 +329,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun checkForUpdates() {
-        lifecycleScope.launch {
+        val now = System.currentTimeMillis()
+        if (now - lastUpdateCheckMs < UPDATE_CHECK_INTERVAL_MS) return
+        if (updateCheckJob?.isActive == true) return
+
+        lastUpdateCheckMs = now
+        updateCheckJob = lifecycleScope.launch {
             val info = UpdateChecker.check(BuildConfig.VERSION_NAME) ?: return@launch
             if (prefs.getString(KEY_SKIPPED_VERSION, null) == info.version) return@launch
 
@@ -222,6 +344,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showBanner() {
+        if (updateBanner.visibility == View.VISIBLE) return
+
         updateBanner.visibility = View.VISIBLE
         updateBanner.alpha = 0f
         updateBanner.translationY = -32f
@@ -311,8 +435,11 @@ class MainActivity : AppCompatActivity() {
         updateStatus.visibility = View.GONE
     }
 
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
     private companion object {
         const val KEY_SKIPPED_VERSION = "skipped_update_version"
         const val KEY_WHATS_NEW_VERSION = "whats_new_version"
+        const val UPDATE_CHECK_INTERVAL_MS = 30_000L
     }
 }

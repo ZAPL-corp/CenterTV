@@ -2,3 +2,4 @@
 -keepclassmembers class * implements android.os.Parcelable { *; }
 -dontwarn org.checkerframework.**
 -dontwarn javax.annotation.**
+-keep class ru.centertv.app.ui.My3BackgroundView { *; }

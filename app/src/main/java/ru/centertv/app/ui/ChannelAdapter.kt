@@ -14,6 +14,7 @@ import kotlin.math.roundToInt
 class ChannelAdapter(
     private val channels: List<Channel>,
     private val tileHeight: Int,
+    private val my3: Boolean = false,
     private val onClick: (Channel, View) -> Unit
 ) : RecyclerView.Adapter<ChannelAdapter.ChannelHolder>() {
 
@@ -52,15 +53,15 @@ class ChannelAdapter(
                 GradientDrawable.Orientation.TL_BR,
                 intArrayOf(channel.colorStart, channel.colorEnd)
             ).apply {
-                cornerRadius = 18f * density
+                cornerRadius = (if (my3) 30f else 18f) * density
             }
 
             applyFocus(false)
 
             binding.root.onFocusChangeListener = View.OnFocusChangeListener { view, focused ->
                 view.animate()
-                    .scaleX(if (focused) 1.06f else 1f)
-                    .scaleY(if (focused) 1.06f else 1f)
+                    .scaleX(if (focused) (if (my3) 1.04f else 1.06f) else 1f)
+                    .scaleY(if (focused) (if (my3) 1.04f else 1.06f) else 1f)
                     .setDuration(140L)
                     .start()
 
@@ -74,10 +75,14 @@ class ChannelAdapter(
         }
 
         private fun applyFocus(focused: Boolean) {
-            (binding.tile.background as? GradientDrawable)?.setStroke(
-                if (focused) (3f * density).roundToInt() else 0,
-                Color.WHITE
-            )
+            val strokeWidth = when {
+                focused -> ((if (my3) 4f else 3f) * density).roundToInt()
+                my3 -> (1f * density).roundToInt()
+                else -> 0
+            }
+            val strokeColor = if (my3) 0x33FFFFFF else Color.WHITE
+
+            (binding.tile.background as? GradientDrawable)?.setStroke(strokeWidth, strokeColor)
             binding.channelName.setTextColor(if (focused) Color.WHITE else secondaryColor)
         }
     }
