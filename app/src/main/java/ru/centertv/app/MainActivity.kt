@@ -78,6 +78,11 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
+    override fun onResume() {
+        super.onResume()
+        checkPendingDownload()
+    }
+
     override fun onStop() {
         try {
             unregisterReceiver(downloadReceiver)
@@ -197,6 +202,23 @@ class MainActivity : AppCompatActivity() {
         } catch (error: Exception) {
             resetDownloadState()
             Toast.makeText(this, R.string.update_download_failed, Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun checkPendingDownload() {
+        if (!downloadInProgress || downloadId == -1L) return
+
+        val manager = getSystemService(Context.DOWNLOAD_SERVICE) as DownloadManager
+        manager.query(DownloadManager.Query().setFilterById(downloadId)).use { cursor ->
+            if (cursor != null && cursor.moveToFirst()) {
+                val statusIndex = cursor.getColumnIndex(DownloadManager.COLUMN_STATUS)
+                val status = if (statusIndex >= 0) cursor.getInt(statusIndex) else -1
+                if (status == DownloadManager.STATUS_SUCCESSFUL ||
+                    status == DownloadManager.STATUS_FAILED
+                ) {
+                    handleDownloadFinished(downloadId)
+                }
+            }
         }
     }
 
