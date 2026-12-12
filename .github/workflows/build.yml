@@ -1,0 +1,72 @@
+name: Build CenterTV
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Assemble APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Read version
+        id: version
+        run: |
+          VERSION=$(sed -n 's/.*versionName = "\(.*\)"/\1/p' app/build.gradle.kts | head -n 1)
+          echo "name=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Build debug APK
+        run: gradle :app:assembleDebug --no-daemon --stacktrace
+
+      - name: Build release APK
+        run: gradle :app:assembleRelease --no-daemon --stacktrace
+
+      - name: Collect APKs
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/CenterTV-${{ steps.version.outputs.name }}-debug.apk"
+          cp app/build/outputs/apk/release/app-release.apk "dist/CenterTV-${{ steps.version.outputs.name }}.apk"
+          ls -lh dist
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: CenterTV-${{ steps.version.outputs.name }}
+          path: dist/*.apk
+          if-no-files-found: error
+
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/CenterTV-${{ steps.version.outputs.name }}.apk
+          generate_release_notes: true
+          body: |
+            ## CenterTV ${{ steps.version.outputs.name }}
+
+            Сборка российских каналов в прямом эфире для Android TV.
+
+            Установите APK на приставку. Если приложение уже установлено,
+            обновление придёт автоматически при следующем запуске.
