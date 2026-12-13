@@ -2,12 +2,15 @@ package ru.centertv.app.ui
 
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import ru.centertv.app.R
 import ru.centertv.app.data.Channel
+import ru.centertv.app.data.LogoRepository
 import ru.centertv.app.databinding.ItemChannelBinding
 import kotlin.math.roundToInt
 
@@ -54,6 +57,35 @@ class ChannelAdapter(
                 intArrayOf(channel.colorStart, channel.colorEnd)
             ).apply {
                 cornerRadius = (if (my3) 30f else 18f) * density
+            }
+
+            val logoRes = LogoRepository.logoRes(channel.id)
+            if (logoRes != 0) {
+                binding.shortName.visibility = View.GONE
+                binding.logoPlate.visibility = View.VISIBLE
+                binding.logo.setImageResource(logoRes)
+
+                val plateWidth = (tileHeight * 16f / 9f * 0.84f).toInt()
+                val plateHeight = (tileHeight * 0.60f).toInt()
+                binding.logoPlate.layoutParams = FrameLayout.LayoutParams(
+                    plateWidth,
+                    plateHeight,
+                    Gravity.CENTER
+                )
+
+                val darkPlate = LogoRepository.useDarkPlate(channel.id)
+                binding.logoPlate.background = GradientDrawable().apply {
+                    cornerRadius = 22f * density
+                    if (darkPlate) {
+                        setColor(0xF212161C.toInt())
+                        setStroke((1f * density).toInt(), 0x33FFFFFF)
+                    } else {
+                        setColor(0xFFF5F1F7.toInt())
+                    }
+                }
+            } else {
+                binding.logoPlate.visibility = View.GONE
+                binding.shortName.visibility = View.VISIBLE
             }
 
             applyFocus(false)

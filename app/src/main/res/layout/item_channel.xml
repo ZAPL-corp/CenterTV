@@ -13,6 +13,22 @@
         android:layout_width="match_parent"
         android:layout_height="180dp">
 
+        <FrameLayout
+            android:id="@+id/logoPlate"
+            android:layout_width="280dp"
+            android:layout_height="120dp"
+            android:layout_gravity="center"
+            android:visibility="gone">
+
+            <ImageView
+                android:id="@+id/logo"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@null"
+                android:padding="10dp"
+                android:scaleType="fitCenter" />
+        </FrameLayout>
+
         <TextView
             android:id="@+id/shortName"
             android:layout_width="match_parent"
