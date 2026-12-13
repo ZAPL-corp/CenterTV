@@ -62,6 +62,21 @@ object ChannelRepository {
             sources = listOf(smotrim("https://live.smotrim.ru/vgtrk/0/kultura-hd/index.m3u8"))
         ),
         Channel(
+            id = "domashniy",
+            name = "Домашний",
+            shortName = "ДОМАШНИЙ",
+            nowPlaying = "Сериалы и шоу",
+            colorStart = Color.parseColor("#C2185B"),
+            colorEnd = Color.parseColor("#3A0618"),
+            sources = listOf(
+                // Официальный сайт отдаёт эфир только через защищённый плеер,
+                // поэтому здесь публичный HLS-поток канала.
+                StreamSource.Direct(
+                    url = "https://zabava-htlive.cdn.ngenix.net/hls/CH_DOMASHNIY/variant.m3u8"
+                )
+            )
+        ),
+        Channel(
             id = "ntv",
             name = "НТВ",
             shortName = "НТВ",
