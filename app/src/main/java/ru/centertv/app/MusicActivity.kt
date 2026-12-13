@@ -1,5 +1,6 @@
 package ru.centertv.app
 
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
@@ -287,5 +288,13 @@ class MusicActivity : AppCompatActivity(), TvConnection.Listener {
     override fun onDisconnected() {
         binding.musicProgress.visibility = View.GONE
         Toast.makeText(this, R.string.music_connection_lost, Toast.LENGTH_LONG).show()
+    }
+
+    override fun onVideo(url: String) {
+        if (isFinishing || isDestroyed || url.isEmpty()) return
+        releasePlayer()
+        startActivity(Intent(this, VideoActivity::class.java))
+        finish()
+        overridePendingTransition(R.anim.slide_in_right, R.anim.hold)
     }
 }

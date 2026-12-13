@@ -1,5 +1,6 @@
 package ru.centertv.app
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
@@ -14,6 +15,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import ru.centertv.app.connect.RemoteTrack
 import ru.centertv.app.connect.TvConnection
 import ru.centertv.app.connect.TvConnectionHolder
 import ru.centertv.app.connect.YouTube
@@ -157,6 +159,13 @@ class VideoActivity : AppCompatActivity(), TvConnection.Listener {
         connection.sendState("idle")
         finish()
         overridePendingTransition(R.anim.slide_out_right, R.anim.hold)
+    }
+
+    override fun onPlaylist(tracks: List<RemoteTrack>, index: Int) {
+        if (isFinishing || isDestroyed || tracks.isEmpty()) return
+        startActivity(Intent(this, MusicActivity::class.java))
+        finish()
+        overridePendingTransition(R.anim.slide_in_right, R.anim.hold)
     }
 
     override fun onVideo(url: String) {
