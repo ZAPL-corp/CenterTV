@@ -140,7 +140,7 @@ class MusicActivity : AppCompatActivity(), TvConnection.Listener {
         if (bitmap != null) {
             val rounded = RoundedBitmapDrawableFactory.create(resources, bitmap)
             rounded.cornerRadius = 28f * resources.displayMetrics.density
-            rounded.isAntiAlias = true
+            rounded.setAntiAlias(true)
             binding.musicArtwork.setImageDrawable(rounded)
             binding.musicArtwork.background = null
             binding.musicArtworkPlaceholder.visibility = View.GONE

@@ -109,7 +109,7 @@ class EqualizerView @JvmOverloads constructor(
         val barWidth = max(2f, available / bars)
         val baseline = height - 2f
 
-        for (index in bars.indices) {
+        for (index in 0 until bars) {
             val level = levels[index].coerceIn(0.03f, 1f)
             val barHeight = height * level * weights[index]
             val left = gap + index * (barWidth + gap)
