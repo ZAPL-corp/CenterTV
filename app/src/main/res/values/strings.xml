@@ -31,9 +31,9 @@
     <string name="loading">Загрузка…</string>
 
     <string name="whats_new_title">Что было добавлено:</string>
-    <string name="whats_new_item_1">Переработан интерфейс (BETA)</string>
-    <string name="whats_new_item_2">Улучшена система авто обновлений</string>
-    <string name="whats_new_item_3">Добавлено больше каналов</string>
+    <string name="whats_new_item_1">Добавлен канал Домашний</string>
+    <string name="whats_new_item_2">Логотипы каналов в плитках</string>
+    <string name="whats_new_item_3">Улучшена стабильность приложения</string>
     <string name="whats_new_ok">Понятно</string>
 
     <string name="settings_title">Настройки</string>
