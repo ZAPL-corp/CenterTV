@@ -44,6 +44,8 @@ class VideoActivity : AppCompatActivity(), TvConnection.Listener {
 
         binding.btnVideoClose.setOnClickListener { closeVideo() }
         binding.videoError.setText(R.string.video_error)
+        binding.videoContainer.descendantFocusability =
+            android.view.ViewGroup.FOCUS_BLOCK_DESCENDANTS
 
         val web = try {
             WebView(this)

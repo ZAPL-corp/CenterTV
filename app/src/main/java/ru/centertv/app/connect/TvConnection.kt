@@ -24,7 +24,8 @@ data class RemoteTrack(
     val title: String,
     val artist: String,
     val durationMs: Long,
-    val artwork: String?
+    val artwork: String?,
+    val extension: String = "mp3"
 )
 
 class TvConnection(private val context: Context) {
@@ -307,7 +308,8 @@ class TvConnection(private val context: Context) {
                     title = item.optString("title").ifEmpty { "Без названия" },
                     artist = item.optString("artist"),
                     durationMs = item.optLong("duration", 0L),
-                    artwork = art
+                    artwork = art,
+                    extension = safeExtension(item.optString("ext"))
                 )
             )
         }
@@ -325,7 +327,8 @@ class TvConnection(private val context: Context) {
         val dir = File(context.cacheDir, "remote_music")
         if (!dir.exists()) dir.mkdirs()
         val safe = safeName(id)
-        val target = File(dir, "$safe.audio")
+        val extension = tracks.firstOrNull { it.id == id }?.extension ?: "mp3"
+        val target = File(dir, "$safe.$extension")
         val temp = File(dir, "$safe.part")
 
         try {
@@ -404,6 +407,11 @@ class TvConnection(private val context: Context) {
 
     private fun safeName(value: String): String =
         value.replace(Regex("[^A-Za-z0-9_-]"), "_").take(60).ifEmpty { "track" }
+
+    private fun safeExtension(value: String): String {
+        val clean = value.toLowerCase().replace(Regex("[^a-z0-9]"), "")
+        return if (clean.length in 2..5) clean else "mp3"
+    }
 
     private fun newToken(): String {
         val random = java.security.SecureRandom()
