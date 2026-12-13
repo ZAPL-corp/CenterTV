@@ -31,12 +31,39 @@
     <string name="loading">Загрузка…</string>
 
     <string name="whats_new_title">Что было добавлено:</string>
-    <string name="whats_new_item_1">Добавлен канал Домашний</string>
-    <string name="whats_new_item_2">Логотипы каналов в плитках</string>
-    <string name="whats_new_item_3">Улучшена стабильность приложения</string>
+    <string name="whats_new_item_1">Подключение смартфона по QR-коду</string>
+    <string name="whats_new_item_2">Музыка с телефона: обложка, градиент и эквалайзер</string>
+    <string name="whats_new_item_3">Видео с YouTube прямо на телевизоре</string>
     <string name="whats_new_ok">Понятно</string>
 
     <string name="settings_title">Настройки</string>
     <string name="settings_my3">Material You 3</string>
     <string name="settings_my3_hint">Закругления, выразительные кнопки и плавающий фон. BETA</string>
+    <string name="settings_art_pulse">Пульсация обложки</string>
+    <string name="settings_art_pulse_hint">Обложка трека слегка двигается под эквалайзер.</string>
+
+    <string name="connect_phone">Подключить телефон</string>
+    <string name="connect_title">Подключение телефона</string>
+    <string name="connect_hint">Откройте CenterAndroid на смартфоне и наведите камеру на QR-код.</string>
+    <string name="connect_qr_description">QR-код для подключения смартфона</string>
+    <string name="connect_waiting">Ожидание подключения…</string>
+    <string name="connect_preparing">Подготовка подключения…</string>
+    <string name="connect_details">%1$s:%2$d · код %3$s</string>
+    <string name="connect_success_title">Успешно подключено!</string>
+    <string name="connect_success_hint">Продолжите на смартфоне</string>
+    <string name="connect_ok">ОК</string>
+    <string name="connect_unavailable">Не удалось запустить сервер. Проверьте сеть и повторите.</string>
+
+    <string name="music_now_playing">Сейчас играет</string>
+    <string name="music_prev">Предыдущий трек</string>
+    <string name="music_next">Следующий трек</string>
+    <string name="music_stop">Стоп</string>
+    <string name="music_equalizer_hint">ЭКВАЛАЙЗЕР</string>
+    <string name="music_loading">Загрузка трека…</string>
+    <string name="music_error">Не удалось воспроизвести трек</string>
+    <string name="music_connection_lost">Связь со смартфоном потеряна</string>
+    <string name="music_unknown_artist">Неизвестный исполнитель</string>
+
+    <string name="video_from_phone">Видео с телефона</string>
+    <string name="video_error">Не удалось открыть видео. Проверьте ссылку и подключение к интернету.</string>
 </resources>

@@ -65,10 +65,21 @@
                 android:textSize="13sp" />
 
             <ImageButton
-                android:id="@+id/btnSettings"
+                android:id="@+id/btnPhone"
                 android:layout_width="56dp"
                 android:layout_height="56dp"
                 android:layout_marginStart="18dp"
+                android:background="@drawable/bg_rail_button"
+                android:contentDescription="@string/connect_phone"
+                android:padding="15dp"
+                android:src="@drawable/ic_phone"
+                android:tint="@color/icon_tint" />
+
+            <ImageButton
+                android:id="@+id/btnSettings"
+                android:layout_width="56dp"
+                android:layout_height="56dp"
+                android:layout_marginStart="12dp"
                 android:background="@drawable/bg_rail_button"
                 android:contentDescription="@string/settings"
                 android:padding="14dp"

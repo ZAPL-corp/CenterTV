@@ -29,9 +29,13 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import ru.centertv.app.connect.QrCode
+import ru.centertv.app.connect.TvConnection
+import ru.centertv.app.connect.TvConnectionHolder
 import ru.centertv.app.data.Channel
 import ru.centertv.app.data.ChannelRepository
 import ru.centertv.app.databinding.ActivityMainBinding
+import ru.centertv.app.databinding.DialogConnectBinding
 import ru.centertv.app.databinding.DialogSettingsBinding
 import ru.centertv.app.databinding.DialogWhatsNewBinding
 import ru.centertv.app.ui.ChannelAdapter
@@ -42,6 +46,7 @@ import ru.centertv.app.update.UpdateInfo
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
+    private lateinit var connection: TvConnection
 
     private var my3 = false
     private var updateInfo: UpdateInfo? = null
@@ -49,6 +54,9 @@ class MainActivity : AppCompatActivity() {
     private var downloadInProgress = false
     private var updateCheckJob: Job? = null
     private var lastUpdateCheckMs = 0L
+
+    private var connectDialog: Dialog? = null
+    private var connectBinding: DialogConnectBinding? = null
 
     private val updateBanner: View by lazy { findViewById(R.id.updateBanner) }
     private val updateTitle: TextView by lazy { findViewById(R.id.updateTitle) }
@@ -72,11 +80,39 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private val tvListener = object : TvConnection.Listener {
+        override fun onPlaylist(tracks: List<ru.centertv.app.connect.RemoteTrack>, index: Int) {
+            if (isFinishing || isDestroyed) return
+            if (!MusicActivity.isOpen) {
+                startActivity(Intent(this@MainActivity, MusicActivity::class.java))
+                overridePendingTransition(R.anim.slide_in_right, R.anim.hold)
+            }
+        }
+
+        override fun onVideo(url: String) {
+            if (isFinishing || isDestroyed || url.isEmpty()) return
+            if (!VideoActivity.isOpen) {
+                startActivity(Intent(this@MainActivity, VideoActivity::class.java))
+                overridePendingTransition(R.anim.slide_in_right, R.anim.hold)
+            }
+        }
+
+        override fun onPaired(phoneName: String) {
+            if (connectDialog?.isShowing == true) showConnectSuccess()
+        }
+
+        override fun onDisconnected() {
+            if (connectDialog?.isShowing == true) showConnectPairing()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         my3 = ThemePrefs.isMy3(this)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        connection = TvConnectionHolder.get(this)
 
         goFullscreen()
         applyTheme()
@@ -85,12 +121,15 @@ class MainActivity : AppCompatActivity() {
 
         binding.versionLabel.text = "v${BuildConfig.VERSION_NAME}"
         binding.btnSettings.setOnClickListener { showSettingsDialog() }
+        binding.btnPhone.setOnClickListener { showConnectDialog() }
 
         maybeShowWhatsNew()
     }
 
     override fun onStart() {
         super.onStart()
+        connection.start()
+        connection.addListener(tvListener)
         ContextCompat.registerReceiver(
             this,
             downloadReceiver,
@@ -112,11 +151,17 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onStop() {
+        connection.removeListener(tvListener)
         try {
             unregisterReceiver(downloadReceiver)
         } catch (ignored: IllegalArgumentException) {
         }
         super.onStop()
+    }
+
+    override fun onDestroy() {
+        if (isFinishing) connection.stop()
+        super.onDestroy()
     }
 
     private fun goFullscreen() {
@@ -140,6 +185,7 @@ class MainActivity : AppCompatActivity() {
         binding.my3Background.setActive(true)
 
         binding.btnSettings.setBackgroundResource(R.drawable.bg_my3_circle)
+        binding.btnPhone.setBackgroundResource(R.drawable.bg_my3_circle)
         binding.appTitle.setTextSize(TypedValue.COMPLEX_UNIT_SP, 40f)
         binding.appSubtitle.setTextColor(
             ContextCompat.getColor(this, R.color.my3_on_surface_variant)
@@ -234,6 +280,133 @@ class MainActivity : AppCompatActivity() {
         startActivity(intent, options)
     }
 
+    private fun showConnectDialog() {
+        if (connectDialog?.isShowing == true) {
+            connectBinding?.btnConnectClose?.requestFocus()
+            return
+        }
+
+        val dialog = Dialog(this, R.style.Theme_CenterTV_Dialog)
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
+
+        val dialogBinding = DialogConnectBinding.inflate(layoutInflater)
+        dialog.setContentView(dialogBinding.root)
+        dialog.window?.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+        dialog.window?.setDimAmount(0.84f)
+
+        connectDialog = dialog
+        connectBinding = dialogBinding
+
+        val listener = object : TvConnection.Listener {
+            override fun onTvState(state: TvConnection.State) {
+                updateConnectState(state)
+            }
+
+            override fun onPaired(phoneName: String) {
+                showConnectSuccess()
+            }
+
+            override fun onDisconnected() {
+                if (connectDialog?.isShowing == true) showConnectPairing()
+            }
+        }
+
+        connection.addListener(listener)
+        connection.start()
+
+        dialogBinding.btnConnectClose.setOnClickListener { dialog.dismiss() }
+        dialogBinding.btnConnectOk.setOnClickListener { dialog.dismiss() }
+
+        dialog.setOnDismissListener {
+            connection.removeListener(listener)
+            if (connectDialog === dialog) {
+                connectDialog = null
+                connectBinding = null
+            }
+        }
+
+        dialog.setOnShowListener {
+            if (connection.state().paired) {
+                showConnectSuccess()
+            } else {
+                updateConnectState(connection.state())
+                dialogBinding.btnConnectClose.requestFocus()
+            }
+        }
+
+        dialog.show()
+
+        val density = resources.displayMetrics.density
+        val width = (resources.displayMetrics.widthPixels * 0.5f).toInt()
+            .coerceIn((360f * density).toInt(), (640f * density).toInt())
+        dialog.window?.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT)
+    }
+
+    private fun updateConnectState(state: TvConnection.State) {
+        val dialogBinding = connectBinding ?: return
+        if (state.paired) {
+            showConnectSuccess()
+            return
+        }
+
+        if (state.listening && state.port > 0) {
+            dialogBinding.connectStatus.text = getString(R.string.connect_waiting)
+            dialogBinding.connectDetails.text =
+                getString(R.string.connect_details, state.ip, state.port, state.token)
+            dialogBinding.connectQr.setImageBitmap(
+                QrCode.make(QrCode.pairingUri(connection), 640)
+            )
+        } else {
+            dialogBinding.connectStatus.text = getString(R.string.connect_preparing)
+            dialogBinding.connectDetails.text = ""
+        }
+    }
+
+    private fun showConnectSuccess() {
+        val dialogBinding = connectBinding ?: return
+        if (dialogBinding.connectSuccess.visibility == View.VISIBLE) return
+
+        dialogBinding.connectSuccess.visibility = View.VISIBLE
+        dialogBinding.connectSuccess.alpha = 0f
+        dialogBinding.connectSuccess.animate()
+            .alpha(1f)
+            .setDuration(300L)
+            .start()
+        dialogBinding.connectPairing.animate()
+            .alpha(0f)
+            .setDuration(220L)
+            .withEndAction {
+                if (connectBinding === dialogBinding) {
+                    dialogBinding.connectPairing.visibility = View.GONE
+                }
+            }
+            .start()
+        dialogBinding.btnConnectOk.requestFocus()
+    }
+
+    private fun showConnectPairing() {
+        val dialogBinding = connectBinding ?: return
+        if (dialogBinding.connectPairing.visibility == View.VISIBLE) return
+
+        dialogBinding.connectPairing.visibility = View.VISIBLE
+        dialogBinding.connectPairing.alpha = 0f
+        dialogBinding.connectPairing.animate()
+            .alpha(1f)
+            .setDuration(300L)
+            .start()
+        dialogBinding.connectSuccess.animate()
+            .alpha(0f)
+            .setDuration(220L)
+            .withEndAction {
+                if (connectBinding === dialogBinding) {
+                    dialogBinding.connectSuccess.visibility = View.GONE
+                }
+            }
+            .start()
+        updateConnectState(connection.state())
+        dialogBinding.btnConnectClose.requestFocus()
+    }
+
     private fun showSettingsDialog() {
         val dialog = Dialog(this, R.style.Theme_CenterTV_Dialog)
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE)
@@ -246,6 +419,11 @@ class MainActivity : AppCompatActivity() {
         dialogBinding.settingsVersion.text =
             getString(R.string.info_version, BuildConfig.VERSION_NAME)
         dialogBinding.switchMy3.isChecked = my3
+        dialogBinding.switchArtPulse.isChecked = ThemePrefs.isArtPulseEnabled(this)
+
+        dialogBinding.switchArtPulse.setOnCheckedChangeListener { _, checked ->
+            ThemePrefs.setArtPulseEnabled(this, checked)
+        }
 
         if (my3) {
             dialogBinding.root.setBackgroundResource(R.drawable.bg_my3_dialog)

@@ -1,5 +1,4 @@
 # CenterTV
-![Kotlin](devin_built_with_kotlin_badge.svg)
 
 [![Build](https://github.com/ZAPL-corp/CenterTV/actions/workflows/build.yml/badge.svg)](https://github.com/ZAPL-corp/CenterTV/actions/workflows/build.yml)
 [![Release](https://img.shields.io/github/v/release/ZAPL-corp/CenterTV?sort=semver)](https://github.com/ZAPL-corp/CenterTV/releases)
@@ -32,6 +31,10 @@
   APK скачивается и открывается системный установщик. Обновление можно отложить.
 - **Лёгкий и совместимый** — `minSdk 21` (Android 5.0), работа на слабых ТВ-приставках,
   аппаратное декодирование HLS, никаких лишних библиотек.
+- **Смартфон рядом** — кнопка с телефоном в правом верхнем углу открывает QR-код.
+  Приложение [CenterAndroid](https://github.com/ZAPL-corp/CenterAndroid) сканирует его
+  и подключается по локальной сети: музыка с обложкой и эквалайзером, видео с YouTube
+  на большом экране. Телевизор и телефон должны быть в одной сети Wi-Fi.
 
 ## Каналы
 
@@ -72,10 +75,22 @@
 
 ```bash
 adb connect 192.168.0.10:5555
-adb install -r CenterTV-1.0.4.apk
+adb install -r CenterTV-1.0.5.apk
 ```
 
 Приложение появится в лончере Android TV под именем **CenterTV**.
+
+## Смартфон рядом
+
+1. Установите [CenterAndroid](https://github.com/ZAPL-corp/CenterAndroid/releases) на смартфон.
+2. На телевизоре нажмите кнопку с телефоном рядом с настройками — появится QR-код.
+3. В CenterAndroid нажмите «Подключиться к ТВ» и наведите камеру на QR-код.
+4. В приложении на телефоне появятся «Видео поток» и «Локальная музыка».
+
+Музыка играет с телефона: обложка, название, градиент под цвета обложки и эквалайзер.
+Пульсацию обложки можно отключить в настройках телевизора. Видео открывается из ссылки
+YouTube на весь экран. Оба режима закрываются с телевизора.
+
 
 ## Сборка
 
@@ -113,11 +128,18 @@ gradle :app:assembleDebug
 app/src/main/java/ru/centertv/app/
 ├── MainActivity.kt              сетка каналов, плашка обновления, загрузка APK
 ├── PlayerActivity.kt            ExoPlayer, панель канала, качество, информация
+├── MusicActivity.kt             экран музыки: обложка, градиент, эквалайзер
+├── VideoActivity.kt             YouTube-видео с телефона на весь экран
+├── connect/
+│   ├── TvConnection.kt          TCP-сервер, QR-токен, приём плейлиста и аудио
+│   ├── QrCode.kt                генерация QR-кода подключения
+│   └── YouTube.kt               разбор ссылок и embed-адрес
 ├── data/
 │   ├── Channel.kt               модель канала и источника
 │   ├── ChannelRepository.kt     список каналов и официальных CDN
 │   └── StreamResolver.kt        прямые ссылки + API Первого канала
 ├── ui/ChannelAdapter.kt         плитки, фокус, анимация
+├── ui/EqualizerView.kt          анимированный спектр для экрана музыки
 └── update/
     ├── UpdateChecker.kt         GitHub Releases API
     └── ApkInstaller.kt          DownloadManager + FileProvider
