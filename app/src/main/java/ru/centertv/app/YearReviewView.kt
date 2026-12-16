@@ -170,8 +170,8 @@ class YearReviewView(context: Context) : FrameLayout(context) {
 
     private fun buildIntro(): View {
         val col = centeredColumn()
-        col.addView(headline(getString(R.string.year_review_intro_title), 40))
-        col.addView(subText(getString(R.string.year_review_intro_hint), 20, top = dp(16)))
+        col.addView(headline(context.getString(R.string.year_review_intro_title), 40))
+        col.addView(subText(context.getString(R.string.year_review_intro_hint), 20, top = dp(16)))
         val remote = MiniRemoteView(context)
         remote.setHighlights(ok = true)
         miniRemote = remote
@@ -187,7 +187,7 @@ class YearReviewView(context: Context) : FrameLayout(context) {
 
     private fun buildChannel(): View {
         val col = centeredColumn()
-        col.addView(headline(getString(R.string.year_review_channel_title), 36))
+        col.addView(headline(context.getString(R.string.year_review_channel_title), 36))
 
         val card = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -206,7 +206,7 @@ class YearReviewView(context: Context) : FrameLayout(context) {
             setPadding(dp(24), 0, 0, 0)
         }
         texts.addView(textView("Первый канал", 34, Color.WHITE, bold = true))
-        texts.addView(subText(getString(R.string.year_review_channel_note), 18, top = dp(4)))
+        texts.addView(subText(context.getString(R.string.year_review_channel_note), 18, top = dp(4)))
         card.addView(texts)
 
         col.addView(
@@ -240,7 +240,7 @@ class YearReviewView(context: Context) : FrameLayout(context) {
             gravity = Gravity.CENTER_HORIZONTAL
             setPadding(dp(50), 0, dp(50), 0)
         }
-        col.addView(headline(getString(R.string.year_review_viewers_title), 32))
+        col.addView(headline(context.getString(R.string.year_review_viewers_title), 32))
 
         val host = FrameLayout(context)
         carouselHost = host
@@ -262,7 +262,7 @@ class YearReviewView(context: Context) : FrameLayout(context) {
                 gravity = Gravity.CENTER_HORIZONTAL
             }
         )
-        col.addView(subText(getString(R.string.year_review_viewers_hint), 16, top = dp(6)))
+        col.addView(subText(context.getString(R.string.year_review_viewers_hint), 16, top = dp(6)))
 
         root.addView(
             col,
@@ -289,12 +289,12 @@ class YearReviewView(context: Context) : FrameLayout(context) {
             letterSpacing = 0.2f
         })
         col.addView(
-            headline(getString(R.string.year_review_congrats_title), 42).apply {
+            headline(context.getString(R.string.year_review_congrats_title), 42).apply {
                 setPadding(0, dp(18), 0, 0)
             }
         )
         col.addView(
-            subText(getString(R.string.year_review_congrats_text), 21, top = dp(20)).apply {
+            subText(context.getString(R.string.year_review_congrats_text), 21, top = dp(20)).apply {
                 gravity = Gravity.CENTER
             }
         )
@@ -309,7 +309,7 @@ class YearReviewView(context: Context) : FrameLayout(context) {
                 gravity = Gravity.CENTER_HORIZONTAL
             }
         )
-        col.addView(subText(getString(R.string.year_review_close_hint), 16, top = dp(8)))
+        col.addView(subText(context.getString(R.string.year_review_close_hint), 16, top = dp(8)))
 
         root.addView(
             col,
