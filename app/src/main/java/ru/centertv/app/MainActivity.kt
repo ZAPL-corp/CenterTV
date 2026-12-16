@@ -9,14 +9,17 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.Outline
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewOutlineProvider
 import android.view.Window
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
@@ -57,6 +60,9 @@ class MainActivity : AppCompatActivity() {
 
     private var connectDialog: Dialog? = null
     private var connectBinding: DialogConnectBinding? = null
+
+    private lateinit var yearReview: YearReviewView
+    private val yearReviewCard: View by lazy { findViewById(R.id.yearReviewCard) }
 
     private val updateBanner: View by lazy { findViewById(R.id.updateBanner) }
     private val updateTitle: TextView by lazy { findViewById(R.id.updateTitle) }
@@ -118,6 +124,7 @@ class MainActivity : AppCompatActivity() {
         applyTheme()
         setupGrid()
         setupUpdateBanner()
+        setupYearReview()
 
         binding.versionLabel.text = "v${BuildConfig.VERSION_NAME}"
         binding.btnSettings.setOnClickListener { showSettingsDialog() }
@@ -222,6 +229,36 @@ class MainActivity : AppCompatActivity() {
         btnLater.setTextColor(dark)
     }
 
+    private fun setupYearReview() {
+        val radius = dp(20).toFloat()
+        yearReviewCard.clipToOutline = true
+        yearReviewCard.outlineProvider = object : ViewOutlineProvider() {
+            override fun getOutline(view: View, outline: Outline) {
+                outline.setRoundRect(0, 0, view.width, view.height, radius)
+            }
+        }
+        yearReviewCard.setOnFocusChangeListener { view, hasFocus ->
+            val scale = if (hasFocus) 1.03f else 1f
+            view.animate().scaleX(scale).scaleY(scale).setDuration(160L).start()
+        }
+
+        yearReview = YearReviewView(this)
+        yearReview.listener = object : YearReviewView.Listener {
+            override fun onClosed() {
+                yearReviewCard.requestFocus()
+            }
+        }
+        (binding.root as ViewGroup).addView(
+            yearReview,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        )
+
+        yearReviewCard.setOnClickListener { yearReview.open() }
+    }
+
     private fun setupGrid() {
         val density = resources.displayMetrics.density
         val screenWidthPx = resources.displayMetrics.widthPixels
@@ -250,6 +287,16 @@ class MainActivity : AppCompatActivity() {
                 ?.findViewByPosition(0)
             if (first != null) first.requestFocus() else binding.channelGrid.requestFocus()
         }
+    }
+
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (::yearReview.isInitialized && yearReview.isShowing) {
+            if (event.action == KeyEvent.ACTION_DOWN) {
+                yearReview.handleKey(event.keyCode)
+            }
+            return true
+        }
+        return super.dispatchKeyEvent(event)
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
@@ -497,10 +544,17 @@ class MainActivity : AppCompatActivity() {
             val info = updateInfo ?: return@setOnClickListener
             if (downloadInProgress) return@setOnClickListener
 
-            if (ApkInstaller.cachedApk(this).exists()) {
+            val cached = ApkInstaller.cachedApk(this)
+            // Устанавливаем только если файл в папке действительно новый
+            // (совпадает SHA-256 с APK релиза). Иначе старый файл удаляем
+            // и качаем обновление заново.
+            if (cached.exists() && info.sha256 != null &&
+                ApkInstaller.matchesHash(cached, info.sha256)
+            ) {
                 ApkInstaller.install(this)
                 return@setOnClickListener
             }
+            if (cached.exists()) ApkInstaller.clearCachedApk(this)
 
             startDownload(info)
         }
@@ -587,7 +641,18 @@ class MainActivity : AppCompatActivity() {
                 resetDownloadState()
 
                 if (status == DownloadManager.STATUS_SUCCESSFUL) {
-                    if (ApkInstaller.canInstall(this)) {
+                    val cached = ApkInstaller.cachedApk(this)
+                    val expected = updateInfo?.sha256
+                    if (!expected.isNullOrBlank() && !ApkInstaller.matchesHash(cached, expected)) {
+                        // Скачался не тот файл (например, старый APK из кэша) —
+                        // удаляем и просим нажать «Установить» ещё раз.
+                        ApkInstaller.clearCachedApk(this)
+                        Toast.makeText(
+                            this,
+                            R.string.update_download_failed,
+                            Toast.LENGTH_LONG
+                        ).show()
+                    } else if (ApkInstaller.canInstall(this)) {
                         ApkInstaller.install(this)
                     } else {
                         Toast.makeText(

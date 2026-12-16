@@ -13,6 +13,8 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:orientation="vertical">
 
         <LinearLayout
@@ -102,8 +104,62 @@
             android:paddingStart="38dp"
             android:paddingTop="10dp"
             android:paddingEnd="38dp"
-            android:paddingBottom="40dp"
+            android:paddingBottom="18dp"
             android:scrollbars="none" />
+
+        <FrameLayout
+            android:id="@+id/yearReviewCard"
+            android:layout_width="match_parent"
+            android:layout_height="92dp"
+            android:layout_marginStart="38dp"
+            android:layout_marginEnd="38dp"
+            android:layout_marginBottom="22dp"
+            android:clickable="true"
+            android:clipChildren="true"
+            android:clipToOutline="true"
+            android:focusable="true"
+            android:foreground="@drawable/bg_year_card_focus">
+
+            <ImageView
+                android:id="@+id/yearReviewBg"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="@string/year_card_title"
+                android:scaleType="centerCrop"
+                android:src="@drawable/year_review_bg" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/year_card_scrim" />
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:orientation="vertical"
+                android:paddingStart="28dp"
+                android:paddingEnd="28dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="sans-serif-black"
+                    android:letterSpacing="0.02"
+                    android:text="@string/year_card_title"
+                    android:textColor="#FFFFFF"
+                    android:textSize="24sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:fontFamily="sans-serif"
+                    android:text="@string/year_card_subtitle"
+                    android:textColor="#C7D2DC"
+                    android:textSize="14sp" />
+            </LinearLayout>
+        </FrameLayout>
     </LinearLayout>
 
 </FrameLayout>

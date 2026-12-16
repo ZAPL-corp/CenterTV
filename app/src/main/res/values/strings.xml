@@ -31,10 +31,22 @@
     <string name="loading">Загрузка…</string>
 
     <string name="whats_new_title">Что было добавлено:</string>
-    <string name="whats_new_item_1">Подключение смартфона по QR-коду</string>
-    <string name="whats_new_item_2">Музыка с телефона: обложка, градиент и эквалайзер</string>
+    <string name="whats_new_item_1">Итоги года с CenterTV</string>
+    <string name="whats_new_item_2">Исправлены автообновления</string>
     <string name="whats_new_item_3">Видео с YouTube прямо на телевизоре</string>
     <string name="whats_new_ok">Понятно</string>
+
+    <string name="year_card_title">Итоги года с CenterTV!</string>
+    <string name="year_card_subtitle">Нажмите, чтобы открыть · 2026</string>
+    <string name="year_review_intro_title">Узнаем ваши итоги года?</string>
+    <string name="year_review_intro_hint">Нажмите OK на пульте, чтобы продолжить</string>
+    <string name="year_review_channel_title">Что вы чаще всего смотрели за этот год?</string>
+    <string name="year_review_channel_note">Ваш главный канал года</string>
+    <string name="year_review_viewers_title">Кто главный смотрящий?</string>
+    <string name="year_review_viewers_hint">Листайте ◀ ▶ на пульте</string>
+    <string name="year_review_congrats_title">С наступающим 2026 годом!</string>
+    <string name="year_review_congrats_text">Спасибо, что смотрели CenterTV вместе с нами. Пусть новый год будет ярким, тёплым и полным любимых каналов!</string>
+    <string name="year_review_close_hint">Нажмите OK, чтобы закрыть</string>
 
     <string name="settings_title">Настройки</string>
     <string name="settings_my3">Material You 3</string>

@@ -11,7 +11,8 @@ import kotlin.math.max
 data class UpdateInfo(
     val version: String,
     val apkUrl: String,
-    val notes: String
+    val notes: String,
+    val sha256: String? = null
 )
 
 /**
@@ -45,10 +46,15 @@ object UpdateChecker {
 
             val assets = release.optJSONArray("assets") ?: return@withContext null
             var apkUrl: String? = null
+            var sha256: String? = null
             for (index in 0 until assets.length()) {
                 val asset = assets.optJSONObject(index) ?: continue
                 if (asset.optString("name").endsWith(".apk", ignoreCase = true)) {
                     apkUrl = asset.optString("browser_download_url")
+                    val digest = asset.optString("digest")
+                    if (digest.startsWith("sha256:", ignoreCase = true)) {
+                        sha256 = digest.substringAfter(':').trim().lowercase()
+                    }
                     break
                 }
             }
@@ -57,7 +63,8 @@ object UpdateChecker {
             UpdateInfo(
                 version = version,
                 apkUrl = apkUrl,
-                notes = release.optString("body").ifEmpty { release.optString("name") }
+                notes = release.optString("body").ifEmpty { release.optString("name") },
+                sha256 = sha256?.takeIf { it.isNotEmpty() }
             )
         } catch (error: IOException) {
             null

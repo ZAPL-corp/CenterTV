@@ -8,6 +8,7 @@ import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import java.io.File
+import java.security.MessageDigest
 
 /**
  * Скачивает APK обновления в приватную папку приложения и открывает
@@ -35,6 +36,39 @@ object ApkInstaller {
 
     fun cachedApk(context: Context): File =
         File(File(context.getExternalFilesDir(null), DIR), APK_NAME)
+
+    fun clearCachedApk(context: Context) {
+        cachedApk(context).delete()
+    }
+
+    /**
+     * Проверяет, что скачанный файл действительно соответствует нужному
+     * релизу (сравнение по SHA-256). Это защищает от установки старого
+     * файла, оставшегося в папке от предыдущего обновления.
+     */
+    fun matchesHash(file: File, expectedSha256: String?): Boolean {
+        if (!file.exists() || expectedSha256.isNullOrBlank()) return false
+        val actual = sha256(file) ?: return false
+        return actual.equals(expectedSha256, ignoreCase = true)
+    }
+
+    fun sha256(file: File): String? {
+        if (!file.exists()) return null
+        return try {
+            val digest = MessageDigest.getInstance("SHA-256")
+            file.inputStream().use { input ->
+                val buffer = ByteArray(16 * 1024)
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read <= 0) break
+                    digest.update(buffer, 0, read)
+                }
+            }
+            digest.digest().joinToString("") { "%02x".format(it) }
+        } catch (error: Exception) {
+            null
+        }
+    }
 
     fun install(context: Context) {
         val file = cachedApk(context)
